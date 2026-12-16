@@ -1,0 +1,41 @@
+HOLO Music - HƯỚNG DẪN NHANH (bản chạy trên máy Windows)
+==========================================================
+
+1. KHỞI ĐỘNG
+   - Bấm biểu tượng "HOLO Music" trên màn hình. Cửa sổ ứng dụng tự mở.
+   - Biểu tượng nhỏ ở khay hệ thống (góc phải thanh tác vụ): bấm đúp để mở lại
+     cửa sổ; chuột phải để Sao lưu ngay / Mở thư mục dữ liệu / Thoát.
+   - Muốn dùng Chrome: chuột phải biểu tượng khay > Mở bằng trình duyệt (hoặc
+     Sao chép địa chỉ rồi dán vào trình duyệt). Chỉ mở được trên chính máy này;
+     điện thoại, máy tính bảng trong trung tâm cùng dùng thì bật truy cập qua Wi-Fi
+     (mạng LAN), hoặc cài bản máy chủ (VPS), xem docs/04-cai-dat-vps.md.
+   - Lần đầu: tạo tài khoản chủ trung tâm.
+
+2. BẮT ĐẦU
+   - Cài đặt > Trung tâm & chính sách: tên trung tâm, số giờ báo nghỉ trước,
+     hạn học bù, phí hủy phòng tập muộn, giờ mở / đóng cửa, ngày nghỉ lễ.
+   - Khóa, gói & phòng: khóa theo nhạc cụ, gói buổi (8 / 12 / 24 buổi, hạn
+     dùng, giá), cấp giáo viên (tiền dạy buổi 60 phút), phòng (phòng nào cho
+     thuê tập và giá mỗi giờ).
+   - Nhân sự: giáo viên (cấp, nhạc cụ dạy), giáo vụ, thu ngân; tạo tài khoản
+     khi người đó cần đăng nhập.
+   - Học viên > Thêm học viên > + Đăng ký học 1-1 (chọn gói, giáo viên, lịch
+     tuần) hoặc + Vào lớp nhóm > Thu tiền. Phần mềm chặn trùng giáo viên,
+     trùng phòng.
+   - Lịch học: bấm buổi để điểm danh. Học viên báo nghỉ: bấm Báo nghỉ ở học
+     viên đó (báo đủ sớm thì không trừ buổi, xếp buổi bù). Giáo viên nghỉ: Hủy
+     buổi, nguyên nhân Giáo viên nghỉ (tự thêm buổi bù).
+   - Phòng tập: bấm ô trống để đặt, thu tiền, hủy hay ghi không đến.
+   - Nhạc cụ: cho thuê có cọc, nhận trả, bán.
+   - Tổng quan: buổi còn lại theo gói, công suất phòng, doanh thu theo nguồn.
+
+3. DỮ LIỆU & SAO LƯU
+   - Dữ liệu nằm ở %LOCALAPPDATA%\MusicHoloAI\data (bản portable: thư mục
+     data cạnh MusicHoloAI.exe).
+   - Tự sao lưu mỗi ngày và mỗi lần thoát, vào thư mục data\backups.
+   - Khi chuyển sang máy khác: chép nguyên thư mục data (gồm cả file secret.key).
+
+4. GỠ CÀI ĐẶT
+   - Bộ cài hỏi có xóa dữ liệu không. Chọn Không nếu sẽ cài lại.
+
+Mã nguồn và giấy phép: GPL-3.0-or-later, xem LICENSE.txt và README.
