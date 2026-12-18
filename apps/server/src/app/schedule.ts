@@ -28,6 +28,9 @@ import { getPolicy } from './policy.ts';
 import { assertBranch, teacherFilter } from './scope.ts';
 import { withdrawEnrollment } from './enrollments.ts';
 
+/** YYYY-MM-DD → DD/MM/YYYY cho câu thông báo. */
+const dmy = (d: string): string => d.split('-').reverse().join('/');
+
 // ---------- lớp
 const CLASS_SQL = `SELECT c.*, co.name AS course_name, b.name AS branch_name, r.name AS room_name, s.name AS teacher_name,
   (SELECT COUNT(*) FROM enrollments e WHERE e.class_id = c.id AND e.status IN ('active','reserved')) AS enrolled,
@@ -237,9 +240,9 @@ export function findConflicts(ctx: AppContext, slot: Slot, excludeIds: string[] 
 export function assertNoConflict(ctx: AppContext, slot: Slot, excludeIds: string[] = []): void {
   const c = findConflicts(ctx, slot, excludeIds);
   const room = c.find((x) => x.kind === 'room');
-  if (room) throw conflict('ROOM_CONFLICT', `Phòng đã có lớp ${room.classCode} ngày ${room.day} lúc ${room.time}`, c);
+  if (room) throw conflict('ROOM_CONFLICT', `Phòng đã có lớp ${room.classCode} ngày ${dmy(room.day)} lúc ${room.time}`, c);
   const t = c.find((x) => x.kind === 'teacher');
-  if (t) throw conflict('TEACHER_CONFLICT', `Giáo viên đã dạy lớp ${t.classCode} ngày ${t.day} lúc ${t.time}`, c);
+  if (t) throw conflict('TEACHER_CONFLICT', `Giáo viên đã dạy lớp ${t.classCode} ngày ${dmy(t.day)} lúc ${t.time}`, c);
 }
 
 /** Đánh số lại buổi (1, 2, 3…) theo ngày giờ, bỏ buổi hủy và buổi học bù riêng. */
@@ -297,7 +300,7 @@ export function generateSessions(ctx: AppContext, actor: Actor, classId: string,
     const clashes = plan.flatMap((p) => findConflicts(ctx, { ...p, roomId: c.room_id, teacherId: c.teacher_id }));
     if (clashes.length) {
       const f = clashes[0]!;
-      throw conflict(f.kind === 'room' ? 'ROOM_CONFLICT' : 'TEACHER_CONFLICT', `Trùng lịch với lớp ${f.classCode} ngày ${f.day} lúc ${f.time} (${clashes.length} buổi trùng)`, clashes);
+      throw conflict(f.kind === 'room' ? 'ROOM_CONFLICT' : 'TEACHER_CONFLICT', `Trùng lịch với lớp ${f.classCode} ngày ${dmy(f.day)} lúc ${f.time} (${clashes.length} buổi trùng)`, clashes);
     }
     for (const p of plan) insertSession(ctx, classId, { ...p, roomId: c.room_id, teacherId: c.teacher_id }, 'regular');
     renumber(ctx, classId);

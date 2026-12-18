@@ -234,7 +234,7 @@ function assertMakeupInTime(ctx: AppContext, a: Row, targetDay: string): void {
   const absent = ctx.db.get<Row>('SELECT day FROM class_sessions WHERE id = ?', a.session_id)!.day as string;
   const e = ctx.db.get<Row>('SELECT expires_day FROM enrollments WHERE id = ?', a.enrollment_id)!;
   const deadline = makeupDeadline(absent, getPolicy(ctx).makeupDays, e.expires_day ?? null);
-  if (deadline && targetDay > deadline) throw conflict('MAKEUP_EXPIRED', `Quá hạn học bù (hạn đến ${deadline})`);
+  if (deadline && targetDay > deadline) throw conflict('MAKEUP_EXPIRED', `Quá hạn học bù (hạn đến ${deadline.split('-').reverse().join('/')})`);
 }
 
 /**
