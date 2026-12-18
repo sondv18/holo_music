@@ -190,7 +190,7 @@ function musicReport(ctx: AppContext, br: string | null, from: string, to: strin
       level: r.level as string,
       attended: r.attended as number,
       remaining: remainingBy.get(r.id as string) ?? null,
-      lastExam: (r.last_exam as string) ?? null,
+      lastExam: r.last_exam ? (r.last_exam as string).replace(/\((\d{4})-(\d{2})-(\d{2})\)$/, '($3/$2/$1)') : null,
     }));
   return {
     packages,
