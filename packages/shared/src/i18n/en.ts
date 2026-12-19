@@ -909,4 +909,7 @@ export const EN: Record<string, string> = {
 
   // Báo cáo âm nhạc
   'Buổi còn lại (gói)': 'Sessions left (package)',
+
+  // Module Hướng dẫn
+  'Hướng dẫn': 'Guide',
 };

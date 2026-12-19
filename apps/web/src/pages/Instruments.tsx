@@ -26,8 +26,9 @@ export default function Instruments() {
   const close = () => setDlg(null);
   return (
     <div>
-      <PageHeader title={t('Nhạc cụ')} subtitle={t('Cho thuê có cọc, nhận trả, bán nhạc cụ. Tiền đi vào sổ quỹ (Thu chi).')} actions={<Button onClick={() => setDlg({ kind: 'edit', v: null })}>{t('+ Thêm nhạc cụ')}</Button>} />
+      <PageHeader title={t('Nhạc cụ')} subtitle={t('Cho thuê có cọc, nhận trả, bán nhạc cụ. Tiền đi vào sổ quỹ (Thu chi).')} actions={<Button data-tour="instruments-add" onClick={() => setDlg({ kind: 'edit', v: null })}>{t('+ Thêm nhạc cụ')}</Button>} />
       <Tabs
+        tour="instruments-tabs"
         value={tab}
         onChange={setTab}
         items={[
@@ -36,7 +37,7 @@ export default function Instruments() {
           { id: 'returned', label: t('Đã trả') },
         ]}
       />
-      <Card>
+      <Card tour="instruments-list">
         <div className="divide-y divide-slate-100">
           {tab === 'list' &&
             ins.data.map((x) => (

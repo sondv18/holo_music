@@ -36,8 +36,9 @@ export default function Catalog() {
     );
   return (
     <div>
-      <PageHeader title={t('Khóa, gói buổi và phòng')} actions={can && <Button onClick={add}>{t('+ Thêm')}</Button>} />
+      <PageHeader title={t('Khóa, gói buổi và phòng')} actions={can && <Button data-tour="catalog-add" onClick={add}>{t('+ Thêm')}</Button>} />
       <Tabs
+        tour="catalog-tabs"
         value={tab}
         onChange={setTab}
         items={[
@@ -48,7 +49,7 @@ export default function Catalog() {
           { id: 'branches', label: t('Chi nhánh ({n})', { n: cat.branches.length }) },
         ]}
       />
-      <Card>
+      <Card tour="catalog-list">
         <div className="divide-y divide-slate-100">
           {tab === 'courses' &&
             cat.courses.map((c) => (

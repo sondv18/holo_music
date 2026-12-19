@@ -50,7 +50,7 @@ export default function Practice() {
           </div>
         }
       />
-      <Card className="overflow-x-auto">
+      <Card tour="practice-grid" className="overflow-x-auto">
         <div className="min-w-[720px]">
           <div className="flex border-b border-slate-200 pb-1 text-xs text-slate-500">
             <div className="w-40 shrink-0" />
@@ -108,7 +108,7 @@ export default function Practice() {
         </div>
       </Card>
 
-      <Card className="mt-4" title={t('Lượt thuê 14 ngày tới')} actions={canBook && <Button size="sm" onClick={() => setBook({ roomId: g.rooms.find((r) => r.rentable)?.id ?? '', start: '10:00' })}>{t('+ Đặt phòng')}</Button>}>
+      <Card tour="practice-bookings" className="mt-4" title={t('Lượt thuê 14 ngày tới')} actions={canBook && <Button data-tour="practice-book" size="sm" onClick={() => setBook({ roomId: g.rooms.find((r) => r.rentable)?.id ?? '', start: '10:00' })}>{t('+ Đặt phòng')}</Button>}>
         <div className="divide-y divide-slate-100">
           {(list.data ?? []).map((b) => (
             <div key={b.id} className="flex flex-wrap items-center gap-3 py-2 text-sm">
