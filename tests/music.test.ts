@@ -2,7 +2,7 @@
 // Nghiệp vụ trung tâm âm nhạc theo mã BR-M trong docs/02-dac-ta.md (mục 14–19).
 import { randomUUID } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { dmy, gradePay, makeupDeadline, vndText, noticeOutcome, packageExpiry, rentalFee, roomRefund, zonedMs } from '../packages/shared/src/index.ts';
+import { canCancelBooking, dmy, gradePay, makeupDeadline, vndText, noticeOutcome, packageExpiry, rentalFee, roomRefund, zonedMs } from '../packages/shared/src/index.ts';
 import { Client, makeApp, setupOwner, type TestApp } from './helpers.ts';
 
 let t: TestApp;
@@ -316,6 +316,19 @@ describe('phòng tập cho thuê', () => {
     expect(cash.entries.find((x: any) => x.category === 'Thuê phòng tập').note).toContain('14/12/2026 15:00');
     expect((await owner.req('DELETE', `/cash/entries/${linked.id}`)).json().code).toBe('LINKED_ENTRY');
     expect((await owner.req('POST', `/room-bookings/${b2.id}/cancel`, { reason: 'x' })).statusCode).toBe(409);
+  });
+
+  it('BR-M13 giáo vụ (đặt phòng, không giữ sổ quỹ) không thấy nút Hủy lượt đã thu, máy chủ cũng chặn hoàn tiền', async () => {
+    await owner.ok('POST', '/users', { username: 'giaovu', fullName: 'Giáo vụ', role: 'academic', password: 'matkhau123' });
+    const gv = new Client(t.app);
+    const me = await gv.login('giaovu', 'matkhau123');
+    const perms: string[] = me.permissions;
+    const b = (await book({ day: '2026-12-21' })).json();
+    expect(canCancelBooking('booked', perms)).toBe(true);
+    await owner.ok('POST', `/room-bookings/${b.id}/pay`, { method: 'cash' });
+    expect(canCancelBooking('paid', perms)).toBe(false);
+    expect((await gv.req('POST', `/room-bookings/${b.id}/cancel`, { reason: 'Khách đổi ý' })).statusCode).toBe(403);
+    expect(canCancelBooking('paid', (await owner.ok('GET', '/auth/me')).permissions)).toBe(true);
   });
 });
 

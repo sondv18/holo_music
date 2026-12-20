@@ -2,7 +2,7 @@
 // Phòng tập: lịch theo phòng trong ngày (buổi học + lượt thuê), đặt thuê theo giờ, thu tiền, hủy, không đến (BR-M11..M13).
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { PAY_METHOD_LABELS, PAY_METHODS, ROOM_BOOKING_STATUS_LABELS, minToHm, roomRentAmount, type PayMethod, type RoomBookingDto, type RoomDayDto, type StudentDto } from '@music/shared';
+import { PAY_METHOD_LABELS, PAY_METHODS, ROOM_BOOKING_STATUS_LABELS, canCancelBooking, minToHm, roomRentAmount, type PayMethod, type RoomBookingDto, type RoomDayDto, type StudentDto } from '@music/shared';
 import { api } from '../lib/api.ts';
 import { t } from '../lib/i18n.ts';
 import { fmtDate, fmtVnd, todayIso } from '../lib/format.ts';
@@ -20,6 +20,7 @@ const addDay = (d: string, n: number) => {
 
 export default function Practice() {
   const can = useApp((s) => s.can);
+  const me = useApp((s) => s.me);
   const [day, setDay] = useState(todayIso());
   const [book, setBook] = useState<{ roomId: string; start: string } | null>(null);
   const [act, setAct] = useState<{ kind: 'pay' | 'cancel'; b: RoomBookingDto } | null>(null);
@@ -134,9 +135,11 @@ export default function Practice() {
                       {t('Thu tiền')}
                     </Button>
                   )}
-                  <Button size="xs" variant="outline" onClick={() => setAct({ kind: 'cancel', b })}>
-                    {t('Hủy')}
-                  </Button>
+                  {canCancelBooking(b.status, me?.permissions ?? []) && (
+                    <Button size="xs" variant="outline" onClick={() => setAct({ kind: 'cancel', b })}>
+                      {t('Hủy')}
+                    </Button>
+                  )}
                   {b.day <= todayIso() && (
                     <Button size="xs" variant="ghost" loading={busy} onClick={() => void run(() => api.post(`/room-bookings/${b.id}/no-show`, {}), t('Đã ghi nhận không đến'))}>
                       {t('Không đến')}

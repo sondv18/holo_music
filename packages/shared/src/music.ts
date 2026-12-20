@@ -329,6 +329,10 @@ export const gradePay = (rate: number, minutes: number): number => Math.round((r
 export const roomRentAmount = (hourlyRate: number, minutes: number): number => Math.round((hourlyRate * minutes) / 60);
 
 /** BR-M13: hoàn tiền khi hủy thuê phòng đã thu: báo trước đủ giờ hoàn đủ; muộn hơn giữ lại `lateFeePercent`%. */
+/** Nút "Hủy" lượt thuê phòng (BR-M13): lượt đã thu tiền khi hủy có thể phải hoàn tiền nên cần thêm quyền sổ quỹ. */
+export const canCancelBooking = (status: string, perms: readonly string[]): boolean =>
+  perms.includes('room.book') && (status === 'booked' || (status === 'paid' && perms.includes('cash.manage')));
+
 export function roomRefund(paid: number, startMs: number, cancelAtMs: number, noticeHours: number, lateFeePercent: number): { refund: number; fee: number } {
   if (paid <= 0) return { refund: 0, fee: 0 };
   if (startMs - cancelAtMs >= noticeHours * 3_600_000) return { refund: paid, fee: 0 };
