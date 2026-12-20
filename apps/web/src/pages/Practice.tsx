@@ -8,7 +8,7 @@ import { t } from '../lib/i18n.ts';
 import { fmtDate, fmtVnd, todayIso } from '../lib/format.ts';
 import { newKey } from '../lib/live.ts';
 import { useApp } from '../lib/store.ts';
-import { Badge, Button, Card, Field, Input, Loading, Modal, PageHeader, Select } from '../components/ui.tsx';
+import { Badge, Button, Card, Field, Input, Loading, Modal, PageHeader, Select, TimeInput } from '../components/ui.tsx';
 import { ReasonDialog, useAct } from '../components/edu.tsx';
 
 const STATUS_COLORS: Record<string, string> = { booked: 'amber', paid: 'emerald', cancelled: 'slate', no_show: 'red' };
@@ -204,7 +204,7 @@ function BookDialog({ day, rooms, init, onClose }: { day: string; rooms: RoomDay
           <Input type="date" value={f.day} onChange={(e) => setF({ ...f, day: e.target.value })} />
         </Field>
         <Field label={t('Giờ bắt đầu')}>
-          <Input type="time" step={900} value={f.start} onChange={(e) => setF({ ...f, start: e.target.value })} />
+          <TimeInput step={15} value={f.start} onChange={(v) => setF({ ...f, start: v })} />
         </Field>
         <Field label={t('Số phút')} hint={room ? t('Tiền thuê: {v}', { v: fmtVnd(roomRentAmount(room.hourlyRate, f.minutes)) }) : undefined}>
           <Select value={f.minutes} onChange={(e) => setF({ ...f, minutes: Number(e.target.value) })}>

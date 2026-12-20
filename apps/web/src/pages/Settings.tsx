@@ -10,7 +10,7 @@ import { toast, useApp } from '../lib/store.ts';
 import { Appearance } from '../components/Appearance.tsx';
 import { LegalSummary } from '../components/Terms.tsx';
 import { fmtDateTime, fmtNum } from '../lib/format.ts';
-import { Button, Card, Field, Input, Loading, PageHeader, Select, Tabs } from '../components/ui.tsx';
+import { Button, Card, Field, Input, Loading, PageHeader, Select, Tabs, TimeInput } from '../components/ui.tsx';
 import { OnboardingSettingsCard } from '../onboarding/index.ts';
 
 type Tab = 'shop' | 'backup' | 'appearance' | 'account';
@@ -135,10 +135,10 @@ function Shop() {
                 <Input type="number" min={0} max={100} value={pol.roomLateCancelPercent} onChange={(e) => setPol({ ...pol, roomLateCancelPercent: Math.min(100, Math.max(0, Number(e.target.value) || 0)) })} />
               </Field>
               <Field label={t('Giờ mở cửa')}>
-                <Input type="time" value={pol.openTime} onChange={(e) => setPol({ ...pol, openTime: e.target.value })} />
+                <TimeInput step={15} value={pol.openTime} onChange={(v) => setPol({ ...pol, openTime: v })} />
               </Field>
               <Field label={t('Giờ đóng cửa')}>
-                <Input type="time" value={pol.closeTime} onChange={(e) => setPol({ ...pol, closeTime: e.target.value })} />
+                <TimeInput step={15} value={pol.closeTime} onChange={(v) => setPol({ ...pol, closeTime: v })} />
               </Field>
             </div>
             <Field label={t('Ngày nghỉ lễ')} hint={t('Mỗi dòng một ngày dạng YYYY-MM-DD. Khi sinh lịch học sẽ bỏ qua các ngày này.')}>

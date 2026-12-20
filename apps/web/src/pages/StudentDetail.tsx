@@ -26,7 +26,7 @@ import { fmtDate, fmtVnd, todayIso } from '../lib/format.ts';
 import { newKey } from '../lib/live.ts';
 import { printUrl } from '../lib/print.ts';
 import { useApp } from '../lib/store.ts';
-import { Badge, Button, Card, Field, Input, Loading, Modal, PageHeader, Select, Tabs } from '../components/ui.tsx';
+import { Badge, Button, Card, Field, Input, Loading, Modal, PageHeader, Select, Tabs, TimeInput } from '../components/ui.tsx';
 import { ATT_COLORS, WEEKDAYS, useCatalog, EnrollDialog, EnrollmentRow, ReasonDialog, ReceiptDialog, StudentForm, parseMoney, useAct } from '../components/edu.tsx';
 
 type Dlg = null | 'edit' | 'enroll' | 'private' | 'exam' | 'receipt' | 'refund' | 'adjust' | 'test' | { voidCharge: string } | { voidPay: string };
@@ -502,7 +502,7 @@ function PrivateLessonDialog({ studentId, instrument, onClose }: { studentId: st
                     </option>
                   ))}
                 </Select>
-                <Input type="time" value={p.start} onChange={(e) => setP(i, { start: e.target.value })} className="w-32" />
+                <TimeInput value={p.start} onChange={(v) => setP(i, { start: v })} className="w-36" />
                 <Button size="sm" variant="ghost" onClick={() => setF({ ...f, pattern: f.pattern.filter((_, j) => j !== i) })}>
                   {t('Bỏ')}
                 </Button>
