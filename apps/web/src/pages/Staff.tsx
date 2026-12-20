@@ -19,13 +19,13 @@ export default function Staff() {
   const canPay = useApp((x) => x.can)('payroll.manage');
   const salaries = useQuery({ queryKey: ['staff-salary', 'all'], queryFn: () => api.get<Record<string, number>>('/staff-salaries'), enabled: canPay });
   const [edit, setEdit] = useState<Person | 'new' | null>(null);
-  if (!staff.data || !users.data) return <Loading />;
+  const ready = !!staff.data && !!users.data;
 
-  const byId = new Map(users.data.map((u) => [u.id, u]));
-  const linked = new Set(staff.data.map((s) => s.userId).filter(Boolean));
+  const byId = new Map((users.data ?? []).map((u) => [u.id, u]));
+  const linked = new Set((staff.data ?? []).map((s) => s.userId).filter(Boolean));
   const people: Person[] = [
-    ...staff.data.map((s) => ({ staff: s, user: s.userId ? (byId.get(s.userId) ?? null) : null })),
-    ...users.data.filter((u) => !linked.has(u.id)).map((u) => ({ staff: null, user: u })),
+    ...(staff.data ?? []).map((s) => ({ staff: s, user: s.userId ? (byId.get(s.userId) ?? null) : null })),
+    ...(users.data ?? []).filter((u) => !linked.has(u.id)).map((u) => ({ staff: null, user: u })),
   ];
   // Người đang làm lên trước
   const working = (p: Person) => (p.staff ? p.staff.active : !!p.user?.active);
@@ -35,6 +35,7 @@ export default function Staff() {
     <div>
       <PageHeader title={t('Nhân sự')} actions={<Button data-tour="staff-add" onClick={() => setEdit('new')}>{t('+ Thêm nhân sự')}</Button>} />
       <Card tour="staff-list">
+        {!ready && <Loading />}
         <p className="mb-3 text-sm text-slate-500">
           {t(
             'Giáo viên có đơn giá dạy theo buổi hoặc theo giờ để tính tiền công. Quản lý, giáo vụ, thu ngân cũng khai ở đây để lưu số điện thoại, lương cứng. Tài khoản đăng nhập không bắt buộc: chỉ tạo khi người đó cần dùng phần mềm. Người nghỉ việc thì bỏ chọn Đang làm, lịch sử vẫn giữ.',

@@ -72,49 +72,46 @@ export default function Schedule() {
           </label>
         </div>
       )}
-      {!q.data ? (
-        <Loading />
-      ) : (
-        <div data-tour="schedule-grid" className="grid gap-2 md:grid-cols-7">
-          {days.map((d) => {
-            const list = q.data.filter((s) => s.day === d);
-            return (
-              <Card key={d} className={cx('min-h-32 p-2!', d === today && 'ring-2 ring-brand-500')}>
-                <div className="mb-1 text-xs font-semibold text-slate-500">
-                  {t(WEEKDAYS[weekdayOf(d)]!)} · {fmtDate(d).slice(0, 5)}
-                </div>
-                <div className="space-y-1">
-                  {list.map((s) => (
-                    <button
-                      key={s.id}
-                      type="button"
-                      data-tour="schedule-session"
-                      onClick={() => setOpen(s.id)}
-                      className={cx(
-                        'block w-full rounded-md border px-2 py-1 text-left text-xs',
-                        s.status === 'cancelled' ? 'border-red-200 bg-red-50 text-red-700 line-through' : s.status === 'done' ? 'border-emerald-200 bg-emerald-50' : 'border-brand-200 bg-brand-50 hover:bg-brand-100',
-                      )}
-                    >
-                      <div className="font-semibold">
-                        {minToHm(s.startMin)}–{minToHm(s.endMin)} {s.classCode}
-                      </div>
-                      <div className="truncate text-slate-600">
-                        {s.roomName ?? t('Chưa xếp phòng')} · {s.teacherName ?? t('Chưa có giáo viên')}
-                      </div>
-                      <div className="text-slate-500">
-                        {t('Buổi {n}', { n: s.seq })}
-                        {s.kind === 'makeup' && ` · ${t('Học bù')}`}
-                        {s.status === 'done' && ` · ${t('{a}/{b} có mặt', { a: s.present, b: s.marked })}`}
-                      </div>
-                    </button>
-                  ))}
-                  {list.length === 0 && <div className="text-xs text-slate-300">—</div>}
-                </div>
-              </Card>
-            );
-          })}
-        </div>
-      )}
+      {!q.data && <Loading />}
+      <div data-tour="schedule-grid" className="grid gap-2 md:grid-cols-7">
+        {days.map((d) => {
+          const list = (q.data ?? []).filter((s) => s.day === d);
+          return (
+            <Card key={d} className={cx('min-h-32 p-2!', d === today && 'ring-2 ring-brand-500')}>
+              <div className="mb-1 text-xs font-semibold text-slate-500">
+                {t(WEEKDAYS[weekdayOf(d)]!)} · {fmtDate(d).slice(0, 5)}
+              </div>
+              <div className="space-y-1">
+                {list.map((s) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    data-tour="schedule-session"
+                    onClick={() => setOpen(s.id)}
+                    className={cx(
+                      'block w-full rounded-md border px-2 py-1 text-left text-xs',
+                      s.status === 'cancelled' ? 'border-red-200 bg-red-50 text-red-700 line-through' : s.status === 'done' ? 'border-emerald-200 bg-emerald-50' : 'border-brand-200 bg-brand-50 hover:bg-brand-100',
+                    )}
+                  >
+                    <div className="font-semibold">
+                      {minToHm(s.startMin)}–{minToHm(s.endMin)} {s.classCode}
+                    </div>
+                    <div className="truncate text-slate-600">
+                      {s.roomName ?? t('Chưa xếp phòng')} · {s.teacherName ?? t('Chưa có giáo viên')}
+                    </div>
+                    <div className="text-slate-500">
+                      {t('Buổi {n}', { n: s.seq })}
+                      {s.kind === 'makeup' && ` · ${t('Học bù')}`}
+                      {s.status === 'done' && ` · ${t('{a}/{b} có mặt', { a: s.present, b: s.marked })}`}
+                    </div>
+                  </button>
+                ))}
+                {list.length === 0 && <div className="text-xs text-slate-300">—</div>}
+              </div>
+            </Card>
+          );
+        })}
+      </div>
       {open && <SessionModal id={open} onClose={() => setOpen(null)} />}
     </div>
   );

@@ -20,9 +20,8 @@ export default function Classes() {
   const [q, setQ] = useState('');
   const [form, setForm] = useState(false);
   const list = useQuery({ queryKey: ['classes', courseId], queryFn: () => api.get<ClassDto[]>(`/classes${courseId ? `?courseId=${courseId}` : ''}`) });
-  if (!list.data) return <Loading />;
   const needle = q.trim().toLowerCase();
-  const rows = list.data.filter(
+  const rows = (list.data ?? []).filter(
     (c) =>
       (status === 'all' || (status === 'active' ? c.status === 'open' || c.status === 'planned' : c.status === status)) &&
       (!needle || `${c.code} ${c.name} ${c.teacherName ?? ''}`.toLowerCase().includes(needle)),
@@ -50,38 +49,42 @@ export default function Classes() {
           ))}
         </Select>
       </div>
-      {rows.length === 0 ? (
-        <Empty title={t('Chưa có lớp nào')}>{t('Tạo khóa học trong mục Khóa học và phòng, rồi mở lớp và sinh lịch học.')}</Empty>
-      ) : (
-        <Card tour="classes-list">
-          <div className="divide-y divide-slate-100">
-            {rows.map((c) => (
-              <button key={c.id} type="button" onClick={() => nav(`/classes/${c.id}`)} className="flex w-full flex-wrap items-center gap-3 py-2 text-left hover:bg-slate-50">
-                <div className="min-w-56 flex-1">
-                  <div className="font-medium">
-                    {c.code} · {c.name} <Badge color={CLASS_COLORS[c.status]}>{t(CLASS_STATUS_LABELS[c.status]!)}</Badge>
+      <div data-tour="classes-list">
+        {!list.data ? (
+          <Loading />
+        ) : rows.length === 0 ? (
+          <Empty title={t('Chưa có lớp nào')}>{t('Tạo khóa học trong mục Khóa học và phòng, rồi mở lớp và sinh lịch học.')}</Empty>
+        ) : (
+          <Card>
+            <div className="divide-y divide-slate-100">
+              {rows.map((c) => (
+                <button key={c.id} type="button" onClick={() => nav(`/classes/${c.id}`)} className="flex w-full flex-wrap items-center gap-3 py-2 text-left hover:bg-slate-50">
+                  <div className="min-w-56 flex-1">
+                    <div className="font-medium">
+                      {c.code} · {c.name} <Badge color={CLASS_COLORS[c.status]}>{t(CLASS_STATUS_LABELS[c.status]!)}</Badge>
+                    </div>
+                    <div className="text-xs text-slate-500">
+                      {c.courseName} · {c.branchName} · {c.roomName ?? t('Chưa xếp phòng')} · {c.teacherName ?? t('Chưa có giáo viên')}
+                    </div>
                   </div>
-                  <div className="text-xs text-slate-500">
-                    {c.courseName} · {c.branchName} · {c.roomName ?? t('Chưa xếp phòng')} · {c.teacherName ?? t('Chưa có giáo viên')}
+                  <div className="w-48 text-xs text-slate-500">
+                    {c.pattern.map((p) => `${t(WEEKDAYS[p.weekday]!)} ${p.start}`).join(', ')}
+                    <div>{t('Khai giảng {d}', { d: fmtDate(c.startDay) })}</div>
                   </div>
-                </div>
-                <div className="w-48 text-xs text-slate-500">
-                  {c.pattern.map((p) => `${t(WEEKDAYS[p.weekday]!)} ${p.start}`).join(', ')}
-                  <div>{t('Khai giảng {d}', { d: fmtDate(c.startDay) })}</div>
-                </div>
-                <div className="w-28 text-sm tabular">
-                  {t('Sĩ số {a}/{b}', { a: c.enrolled, b: c.capacity })}
-                  <div className="text-xs text-slate-500">{t('Đã dạy {a}/{b}', { a: c.sessionsDone, b: c.totalSessions })}</div>
-                </div>
-                <div className="w-36 text-right text-sm tabular">
-                  {fmtVnd(c.fee)}
-                  <div className="text-xs text-slate-500">{t(FEE_MODE_LABELS[c.feeMode])}</div>
-                </div>
-              </button>
-            ))}
-          </div>
-        </Card>
-      )}
+                  <div className="w-28 text-sm tabular">
+                    {t('Sĩ số {a}/{b}', { a: c.enrolled, b: c.capacity })}
+                    <div className="text-xs text-slate-500">{t('Đã dạy {a}/{b}', { a: c.sessionsDone, b: c.totalSessions })}</div>
+                  </div>
+                  <div className="w-36 text-right text-sm tabular">
+                    {fmtVnd(c.fee)}
+                    <div className="text-xs text-slate-500">{t(FEE_MODE_LABELS[c.feeMode])}</div>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </Card>
+        )}
+      </div>
       {form && <ClassForm c={null} onClose={() => setForm(false)} onSaved={(c) => nav(`/classes/${c.id}`)} />}
     </div>
   );

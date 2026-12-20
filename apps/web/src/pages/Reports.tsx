@@ -34,7 +34,10 @@ export function ReportSection() {
         {fmtDate(p.from)} → {fmtDate(p.to)}
       </div>
       {!r ? (
-        <Loading />
+        // giữ chỗ cho bước "Số liệu chính" của Hướng dẫn khi dữ liệu còn đang tải
+        <div data-tour="reports-stats">
+          <Loading />
+        </div>
       ) : (
         <div className="space-y-4">
           <div data-tour="reports-stats" className="grid grid-cols-2 gap-3 md:grid-cols-4">

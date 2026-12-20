@@ -27,8 +27,8 @@ export default function Practice() {
   const grid = useQuery({ queryKey: ['roomday', day], queryFn: () => api.get<RoomDayDto>(`/room-day?day=${day}`) });
   const list = useQuery({ queryKey: ['bookings', day], queryFn: () => api.get<RoomBookingDto[]>(`/room-bookings?from=${day}&to=${addDay(day, 13)}`) });
   const { busy, run } = useAct();
-  if (!grid.data) return <Loading />;
-  const g = grid.data;
+  // Khung trang (và data-tour của Hướng dẫn) vẽ ngay từ lúc vào màn, lưới hiện khi dữ liệu về.
+  const g: RoomDayDto = grid.data ?? { day, rooms: [], items: [] };
   const hours = Array.from({ length: 15 }, (_, i) => 8 + i);
   const canBook = can('room.book');
   return (
@@ -52,6 +52,7 @@ export default function Practice() {
         }
       />
       <Card tour="practice-grid" className="overflow-x-auto">
+        {!grid.data && <Loading />}
         <div className="min-w-[720px]">
           <div className="flex border-b border-slate-200 pb-1 text-xs text-slate-500">
             <div className="w-40 shrink-0" />
@@ -94,7 +95,7 @@ export default function Practice() {
               </div>
             </div>
           ))}
-          {g.rooms.length === 0 && <p className="py-3 text-sm text-slate-500">{t('Chưa có phòng. Thêm phòng ở Danh mục.')}</p>}
+          {grid.data && g.rooms.length === 0 && <p className="py-3 text-sm text-slate-500">{t('Chưa có phòng. Thêm phòng ở Danh mục.')}</p>}
         </div>
         <div className="mt-2 flex gap-3 text-xs text-slate-500">
           <span className="flex items-center gap-1">

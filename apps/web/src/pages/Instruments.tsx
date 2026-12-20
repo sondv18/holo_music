@@ -22,7 +22,8 @@ export default function Instruments() {
   const [dlg, setDlg] = useState<null | { kind: 'edit'; v: InstrumentDto | null } | { kind: 'rent' | 'sell'; v: InstrumentDto } | { kind: 'return'; r: RentalDto }>(null);
   const ins = useQuery({ queryKey: ['instruments'], queryFn: () => api.get<InstrumentDto[]>('/instruments') });
   const rentals = useQuery({ queryKey: ['rentals', tab], queryFn: () => api.get<RentalDto[]>(`/rentals?status=${tab}`), enabled: tab !== 'list' });
-  if (!ins.data) return <Loading />;
+  // Khung trang (và data-tour của Hướng dẫn) vẽ ngay từ lúc vào màn, danh sách hiện khi dữ liệu về.
+  const items = ins.data ?? [];
   const close = () => setDlg(null);
   return (
     <div>
@@ -32,15 +33,16 @@ export default function Instruments() {
         value={tab}
         onChange={setTab}
         items={[
-          { id: 'list', label: t('Danh sách ({n})', { n: ins.data.length }) },
-          { id: 'open', label: t('Đang cho thuê ({n})', { n: ins.data.filter((x) => x.status === 'rented').length }) },
+          { id: 'list', label: t('Danh sách ({n})', { n: items.length }) },
+          { id: 'open', label: t('Đang cho thuê ({n})', { n: items.filter((x) => x.status === 'rented').length }) },
           { id: 'returned', label: t('Đã trả') },
         ]}
       />
       <Card tour="instruments-list">
         <div className="divide-y divide-slate-100">
+          {tab === 'list' && !ins.data && <Loading />}
           {tab === 'list' &&
-            ins.data.map((x) => (
+            items.map((x) => (
               <div key={x.id} className="flex flex-wrap items-center gap-3 py-2 text-sm">
                 <button type="button" className="min-w-48 flex-1 text-left hover:underline" onClick={() => setDlg({ kind: 'edit', v: x })}>
                   <b className="font-semibold">
@@ -75,7 +77,7 @@ export default function Instruments() {
                 </span>
               </div>
             ))}
-          {tab === 'list' && ins.data.length === 0 && <p className="py-2 text-sm text-slate-500">{t('Chưa có nhạc cụ.')}</p>}
+          {tab === 'list' && ins.data?.length === 0 && <p className="py-2 text-sm text-slate-500">{t('Chưa có nhạc cụ.')}</p>}
           {tab !== 'list' &&
             (rentals.data ?? []).map((r) => (
               <div key={r.id} className="flex flex-wrap items-center gap-3 py-2 text-sm">

@@ -21,7 +21,6 @@ export default function Catalog() {
     | { kind: 'branch'; v: BranchDto | null }
     | null
   >(null);
-  if (!cat.ready) return <Loading />;
   const add = () =>
     setEdit(
       tab === 'courses'
@@ -50,6 +49,7 @@ export default function Catalog() {
         ]}
       />
       <Card tour="catalog-list">
+        {!cat.ready && <Loading />}
         <div className="divide-y divide-slate-100">
           {tab === 'courses' &&
             cat.courses.map((c) => (

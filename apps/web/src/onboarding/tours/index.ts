@@ -259,7 +259,8 @@ const schedule: TourDef = {
       side: 'bottom',
     },
     {
-      target: 'schedule-session',
+      // có buổi thì chỉ vào buổi; tuần trống hoặc dữ liệu còn đang tải thì chỉ vào lưới (tổng "Bước x/y" không đổi)
+      target: ['schedule-session', 'schedule-grid'],
       optional: true,
       title: 'Điểm danh một buổi',
       body: 'Bấm vào buổi học: chọn có mặt, muộn, vắng có phép, vắng không phép, ghi nội dung bài rồi "Lưu điểm danh". Số buổi còn lại của gói tự trừ; báo nghỉ đủ sớm thì được học bù.',
