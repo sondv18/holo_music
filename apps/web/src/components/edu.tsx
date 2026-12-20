@@ -449,7 +449,10 @@ function NoticeDialog({ s, studentId, onClose }: { s: SessionDetailDto; studentI
     >
       <div className="space-y-3">
         <Field label={t('Thời điểm học viên báo')} hint={t('Báo trước giờ học đủ số giờ trong Cài đặt thì được học bù, không trừ buổi; báo muộn thì trừ buổi.')}>
-          <Input type="datetime-local" value={at} onChange={(e) => setAt(e.target.value)} />
+          <div className="flex gap-2">
+            <Input type="date" className="w-44" value={at.slice(0, 10)} onChange={(e) => setAt(`${e.target.value}T${at.slice(11, 16)}`)} />
+            <TimeInput step={1} className="w-36" value={at.slice(11, 16)} onChange={(v) => setAt(`${at.slice(0, 10)}T${v}`)} />
+          </div>
         </Field>
         <Field label={t('Ghi chú')}>
           <Input value={note} onChange={(e) => setNote(e.target.value)} />

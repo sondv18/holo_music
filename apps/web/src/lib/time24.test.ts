@@ -18,5 +18,7 @@ describe('Ô chọn giờ 24h', () => {
     expect(minuteOptions(15)).toEqual(['00', '15', '30', '45']);
     expect(minuteOptions(15, 59)).toEqual(['00', '15', '30', '45', '59']);
     expect(minuteOptions(15, 30)).toEqual(['00', '15', '30', '45']);
+    // giờ báo nghỉ: chọn từng phút
+    expect(minuteOptions(1)).toHaveLength(60);
   });
 });
