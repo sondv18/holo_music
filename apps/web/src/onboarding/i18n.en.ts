@@ -47,7 +47,6 @@ const en: Record<string, string> = {
   'Điểm danh buổi học đầu tiên': 'Take attendance for the first session',
   'Thu học phí đầu tiên': 'Collect the first tuition payment',
   // Tour: Chào mừng
-  'Chào mừng đến HOLO Center': 'Welcome to HOLO Center',
   'Làm quen menu, ngôn ngữ và danh sách việc cần làm.': 'Get to know the menu, languages and the to-do list.',
   'Hướng dẫn sẽ đi lần lượt qua các màn chính của trung tâm. Bấm "Tiếp" để xem, "Bỏ qua" để dừng; mở lại và tiếp tục bất cứ lúc nào ở mục Hướng dẫn.':
     'This guide walks through the main screens of your center. Click "Next" to continue, "Skip" to stop; reopen and continue anytime from Guide.',

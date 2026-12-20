@@ -279,6 +279,10 @@ describe('Nội dung tour', () => {
     for (const c of CHECKLIST) expect(ids, c.id).toContain(c.tourId);
   });
 
+  it('không sót tên khuôn / ngành khác trong câu chữ và bản dịch', () => {
+    const all = [...Object.keys(EN), ...Object.values(EN), ...TOURS.flatMap((t) => [t.title, t.summary, ...t.steps.flatMap((s) => [s.title, s.body])])].join('\n');
+    expect(all).not.toMatch(/HOLO (Center|Sport|POS)|thể thao|sân bóng|bán hàng/i);
+  });
   it('mọi câu hiển thị đều có bản dịch tiếng Anh', () => {
     const texts = new Set<string>();
     for (const t of TOURS) {
