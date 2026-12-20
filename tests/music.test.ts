@@ -2,7 +2,7 @@
 // Nghiệp vụ trung tâm âm nhạc theo mã BR-M trong docs/02-dac-ta.md (mục 14–19).
 import { randomUUID } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { gradePay, makeupDeadline, noticeOutcome, packageExpiry, rentalFee, roomRefund, zonedMs } from '../packages/shared/src/index.ts';
+import { dmy, gradePay, makeupDeadline, vndText, noticeOutcome, packageExpiry, rentalFee, roomRefund, zonedMs } from '../packages/shared/src/index.ts';
 import { Client, makeApp, setupOwner, type TestApp } from './helpers.ts';
 
 let t: TestApp;
@@ -64,6 +64,15 @@ beforeEach(async () => {
 });
 afterEach(async () => {
   await t.app.close();
+});
+
+describe('Câu chữ hiện ra: ngày dd/mm/yyyy, tiền có dấu chấm', () => {
+  it('dmy, vndText', () => {
+    expect(dmy('2026-12-05')).toBe('05/12/2026');
+    expect(vndText(1_200_000)).toBe('1.200.000 đ');
+    expect(vndText(-0)).toBe('0 đ');
+    expect(vndText(-50_000)).toBe('-50.000 đ');
+  });
 });
 
 describe('hàm thuần', () => {
@@ -304,6 +313,7 @@ describe('phòng tập cho thuê', () => {
     expect(cash.cashIn).toBe(300_000);
     expect(cash.cashOut).toBe(225_000);
     const linked = cash.entries.find((x: any) => x.linked);
+    expect(cash.entries.find((x: any) => x.category === 'Thuê phòng tập').note).toContain('14/12/2026 15:00');
     expect((await owner.req('DELETE', `/cash/entries/${linked.id}`)).json().code).toBe('LINKED_ENTRY');
     expect((await owner.req('POST', `/room-bookings/${b2.id}/cancel`, { reason: 'x' })).statusCode).toBe(409);
   });

@@ -2,6 +2,7 @@
 // Lớp & lịch học (docs/02-dac-ta.md mục 3): sinh lịch, chống trùng phòng / giáo viên (BR-01..06).
 import type { z } from 'zod';
 import {
+  dmy,
   hmToMin,
   minToHm,
   overlaps,
@@ -29,7 +30,6 @@ import { assertBranch, teacherFilter } from './scope.ts';
 import { withdrawEnrollment } from './enrollments.ts';
 
 /** YYYY-MM-DD → DD/MM/YYYY cho câu thông báo. */
-const dmy = (d: string): string => d.split('-').reverse().join('/');
 
 // ---------- lớp
 const CLASS_SQL = `SELECT c.*, co.name AS course_name, b.name AS branch_name, r.name AS room_name, s.name AS teacher_name,

@@ -2,7 +2,7 @@
 // Phòng tập cho thuê theo giờ (docs/02-dac-ta.md mục 16: BR-M11..M13). Lịch = ngày + phút trong ngày như buổi học;
 // chống trùng với buổi học (findConflicts) và với lượt thuê khác trong cùng giao dịch.
 import type { z } from 'zod';
-import { hmToMin, minToHm, roomRefund, roomRentAmount, zonedMs, type RoomBookingDto, type RoomBookingInput, type RoomCancelInput, type RoomDayDto, type RoomPayInput } from '@music/shared';
+import { dmy, hmToMin, minToHm, roomRefund, roomRentAmount, zonedMs, type RoomBookingDto, type RoomBookingInput, type RoomCancelInput, type RoomDayDto, type RoomPayInput } from '@music/shared';
 import type { Actor, AppContext } from '../core/context.ts';
 import type { Row } from '../db/database.ts';
 import { badRequest, conflict, notFound } from '../core/errors.ts';
@@ -138,7 +138,7 @@ export function payBooking(ctx: AppContext, actor: Actor, id: string, i: z.infer
   ctx.db.tx(() => {
     const b = load(ctx, actor, id);
     if (b.status !== 'booked') throw conflict('BAD_STATUS', 'Lượt thuê đã thu tiền hoặc đã hủy');
-    if (b.amount > 0) addLinkedEntry(ctx, actor, { kind: 'in', category: 'Thuê phòng tập', amount: b.amount, method: i.method, note: `${b.code} · ${b.room_name} ${b.day} ${minToHm(b.start_min)}`, refType: 'room_booking', refId: id });
+    if (b.amount > 0) addLinkedEntry(ctx, actor, { kind: 'in', category: 'Thuê phòng tập', amount: b.amount, method: i.method, note: `${b.code} · ${b.room_name} ${dmy(b.day)} ${minToHm(b.start_min)}`, refType: 'room_booking', refId: id });
     ctx.db.run("UPDATE room_bookings SET status='paid', paid=?, updated_at=? WHERE id=?", b.amount, ctx.now(), id);
     ctx.audit(actor, 'room.pay', 'room_booking', id, { amount: b.amount, method: i.method });
   });

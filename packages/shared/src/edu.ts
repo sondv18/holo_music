@@ -453,6 +453,10 @@ export function dayOf(ms: number, timeZone?: string): string {
 }
 export const hmToMin = (s: string): number => Number(s.slice(0, 2)) * 60 + Number(s.slice(3, 5));
 export const minToHm = (m: number): string => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+/** Ngày YYYY-MM-DD => dd/mm/yyyy, cho câu chữ hiện ra (thông báo, ghi chú sổ quỹ). */
+export const dmy = (d: string): string => d.split('-').reverse().join('/');
+/** Số tiền nguyên đồng trong câu chữ: 1.200.000 đ (không phụ thuộc ICU của máy chủ). */
+export const vndText = (n: number): string => `${n < 0 ? '-' : ''}${String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, '.')} đ`;
 export function addDays(day: string, n: number): string {
   const d = new Date(`${day}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + n);

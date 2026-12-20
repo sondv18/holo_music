@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Điểm danh, trừ buổi, học bù, tiền dạy (docs/02-dac-ta.md mục 5, 8: BR-12..16, BR-27..30).
 import type { z } from 'zod';
-import { gradePay, makeupDeadline, minToHm, noticeOutcome, zonedMs, type AttendanceInput, type MakeupInput, type MakeupSessionInput, type NoticeInput, type RosterItemDto, type SessionDetailDto } from '@music/shared';
+import { dmy, gradePay, makeupDeadline, minToHm, noticeOutcome, zonedMs, type AttendanceInput, type MakeupInput, type MakeupSessionInput, type NoticeInput, type RosterItemDto, type SessionDetailDto } from '@music/shared';
 import type { Actor, AppContext } from '../core/context.ts';
 import type { Row } from '../db/database.ts';
 import { badRequest, conflict, notFound } from '../core/errors.ts';
@@ -46,7 +46,7 @@ export function sessionDetail(ctx: AppContext, actor: Actor, id: string): Sessio
     let makeupInfo: string | null = null;
     if (r.makeupOf) {
       const o = ctx.db.get<Row>('SELECT s.day, s.start_min, c.code FROM attendance a JOIN class_sessions s ON s.id = a.session_id JOIN classes c ON c.id = s.class_id WHERE a.id = ?', r.makeupOf);
-      if (o) makeupInfo = `${o.code} ${o.day} ${minToHm(o.start_min)}`;
+      if (o) makeupInfo = `${o.code} ${dmy(o.day)} ${minToHm(o.start_min)}`;
     }
     roster.push({
       studentId: r.studentId,
@@ -188,7 +188,7 @@ export function makeupCandidates(ctx: AppContext, actor: Actor, sessionId: strin
       sessionId,
       sessionId,
     )
-    .map((r) => ({ attendanceId: r.id, studentId: r.student_id, studentName: r.name, studentCode: r.code, from: `${r.class_code} ${r.day} ${minToHm(r.start_min)}` }));
+    .map((r) => ({ attendanceId: r.id, studentId: r.student_id, studentName: r.name, studentCode: r.code, from: `${r.class_code} ${dmy(r.day)} ${minToHm(r.start_min)}` }));
 }
 
 /** BR-14: xếp học bù một buổi vắng có phép vào buổi khác cùng khóa, mỗi buổi vắng bù một lần. */
@@ -234,7 +234,7 @@ function assertMakeupInTime(ctx: AppContext, a: Row, targetDay: string): void {
   const absent = ctx.db.get<Row>('SELECT day FROM class_sessions WHERE id = ?', a.session_id)!.day as string;
   const e = ctx.db.get<Row>('SELECT expires_day FROM enrollments WHERE id = ?', a.enrollment_id)!;
   const deadline = makeupDeadline(absent, getPolicy(ctx).makeupDays, e.expires_day ?? null);
-  if (deadline && targetDay > deadline) throw conflict('MAKEUP_EXPIRED', `Quá hạn học bù (hạn đến ${deadline.split('-').reverse().join('/')})`);
+  if (deadline && targetDay > deadline) throw conflict('MAKEUP_EXPIRED', `Quá hạn học bù (hạn đến ${dmy(deadline)})`);
 }
 
 /**

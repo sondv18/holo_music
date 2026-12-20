@@ -2,7 +2,7 @@
 // Nhạc cụ: danh mục, cho thuê có cọc, nhận trả, bán (docs/02-dac-ta.md mục 17: BR-M14..M16).
 // Tiền đi qua sổ quỹ bằng phiếu thu chi liên kết (cash_entries.ref_type).
 import type { z } from 'zod';
-import { rentalFee, type InstrumentDto, type InstrumentInput, type RentalDto, type RentalInput, type ReturnInput, type SaleInput } from '@music/shared';
+import { rentalFee, vndText, type InstrumentDto, type InstrumentInput, type RentalDto, type RentalInput, type ReturnInput, type SaleInput } from '@music/shared';
 import type { Actor, AppContext } from '../core/context.ts';
 import type { Row } from '../db/database.ts';
 import { badRequest, conflict, notFound } from '../core/errors.ts';
@@ -205,7 +205,7 @@ export function returnInstrument(ctx: AppContext, actor: Actor, id: string, i: z
     );
     ctx.db.run("UPDATE instruments SET status=?, condition=CASE WHEN ? = '' THEN condition ELSE ? END, updated_at=? WHERE id=?", i.toRepair ? 'repair' : 'available', i.condition, i.condition, now, ins.id);
     if (fee + i.damageFee > 0)
-      addLinkedEntry(ctx, actor, { kind: 'in', category: 'Thuê nhạc cụ', amount: fee + i.damageFee, method: i.method, note: `${r.code} · ${ins.code}${i.damageFee ? ` (hư hỏng ${i.damageFee})` : ''}`, refType: 'rental', refId: id });
+      addLinkedEntry(ctx, actor, { kind: 'in', category: 'Thuê nhạc cụ', amount: fee + i.damageFee, method: i.method, note: `${r.code} · ${ins.code}${i.damageFee ? ` (hư hỏng ${vndText(i.damageFee)})` : ''}`, refType: 'rental', refId: id });
     if (r.deposit > 0) addLinkedEntry(ctx, actor, { kind: 'out', category: 'Hoàn cọc nhạc cụ', amount: r.deposit, method: i.method, note: `${r.code} · ${ins.code}`, refType: 'rental', refId: id });
     ctx.audit(actor, 'instrument.return', 'rental', id, { ...i, fee });
   });
@@ -233,7 +233,7 @@ export function sellInstrument(ctx: AppContext, actor: Actor, i: z.infer<typeof 
         category: 'Bán nhạc cụ',
         amount: net,
         method: i.method,
-        note: `${ins.code} ${ins.name} · ${buyer}${i.discount ? ` (giảm ${i.discount}: ${i.discountReason})` : ''}`,
+        note: `${ins.code} ${ins.name} · ${buyer}${i.discount ? ` (giảm ${vndText(i.discount)}: ${i.discountReason})` : ''}`,
         refType: 'sale',
         refId: ins.id,
       });
