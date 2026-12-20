@@ -367,6 +367,25 @@ describe('nhạc cụ', () => {
   });
 });
 
+describe('màn Nhân sự với quản lý', () => {
+  it('quản lý không xem được tài khoản (403) nhưng sửa hồ sơ vẫn giữ tài khoản đang gắn', async () => {
+    await owner.ok('POST', '/users', { username: 'quanly', fullName: 'Quản lý', role: 'manager', password: 'matkhau123' });
+    const gvUser = await owner.ok('POST', '/users', { username: 'coan', fullName: 'Cô An', role: 'teacher', password: 'matkhau123' });
+    const st = (await owner.ok('GET', '/staff')).find((x: any) => x.id === teacher.an);
+    await owner.ok('PUT', `/staff/${teacher.an}`, { ...st, userId: gvUser.id });
+    const ql = new Client(t.app);
+    await ql.login('quanly', 'matkhau123');
+    expect((await ql.req('GET', '/users')).statusCode).toBe(403);
+    const mine = (await ql.ok('GET', '/staff')).find((x: any) => x.id === teacher.an);
+    expect(mine.userId).toBe(gvUser.id);
+    // màn Nhân sự gửi lại userId đang gắn khi người sửa không có quyền tài khoản
+    await ql.ok('PUT', `/staff/${teacher.an}`, { ...mine, phone: '0900000001', userId: mine.userId });
+    const after = (await owner.ok('GET', '/staff')).find((x: any) => x.id === teacher.an);
+    expect(after.userId).toBe(gvUser.id);
+    expect(after.phone).toBe('0900000001');
+  });
+});
+
 describe('thi cấp độ & báo cáo', () => {
   it('BR-M17 thi đạt có cấp → cập nhật trình độ; biểu diễn chỉ ghi nhận', async () => {
     const a = await student('Lan', { level: 'Cơ bản' });

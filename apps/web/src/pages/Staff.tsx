@@ -15,17 +15,20 @@ type Role = 'manager' | 'academic' | 'cashier' | 'teacher';
 
 export default function Staff() {
   const staff = useQuery({ queryKey: ['staff'], queryFn: () => api.get<StaffDto[]>('/staff') });
-  const users = useQuery({ queryKey: ['users'], queryFn: () => api.get<UserDto[]>('/users') });
+  // Tài khoản đăng nhập chỉ người có quyền users.manage (chủ trung tâm) xem và sửa; quản lý vẫn khai hồ sơ nhân sự
+  const canUsers = useApp((x) => x.can)('users.manage');
+  const users = useQuery({ queryKey: ['users'], queryFn: () => api.get<UserDto[]>('/users'), enabled: canUsers });
   const canPay = useApp((x) => x.can)('payroll.manage');
   const salaries = useQuery({ queryKey: ['staff-salary', 'all'], queryFn: () => api.get<Record<string, number>>('/staff-salaries'), enabled: canPay });
   const [edit, setEdit] = useState<Person | 'new' | null>(null);
-  const ready = !!staff.data && !!users.data;
+  const ready = !!staff.data && (!canUsers || !!users.data);
+  const userList = canUsers ? (users.data ?? []) : [];
 
-  const byId = new Map((users.data ?? []).map((u) => [u.id, u]));
+  const byId = new Map(userList.map((u) => [u.id, u]));
   const linked = new Set((staff.data ?? []).map((s) => s.userId).filter(Boolean));
   const people: Person[] = [
     ...(staff.data ?? []).map((s) => ({ staff: s, user: s.userId ? (byId.get(s.userId) ?? null) : null })),
-    ...(users.data ?? []).filter((u) => !linked.has(u.id)).map((u) => ({ staff: null, user: u })),
+    ...userList.filter((u) => !linked.has(u.id)).map((u) => ({ staff: null, user: u })),
   ];
   // Người đang làm lên trước
   const working = (p: Person) => (p.staff ? p.staff.active : !!p.user?.active);
@@ -57,7 +60,7 @@ export default function Staff() {
                   <div className="font-medium">
                     {name} {!working(p) && <Badge>{t('Nghỉ việc')}</Badge>}
                   </div>
-                  <div className="text-xs text-slate-500">{p.user ? `@${p.user.username}` : t('Không có tài khoản đăng nhập')}</div>
+                  <div className="text-xs text-slate-500">{p.user ? `@${p.user.username}` : p.staff?.userId ? t('Có tài khoản đăng nhập') : t('Không có tài khoản đăng nhập')}</div>
                 </div>
                 <span className="w-32 text-sm text-slate-600 tabular">{p.staff?.phone || <span className="text-slate-300">—</span>}</span>
                 {canPay && (
@@ -86,6 +89,7 @@ function PersonDialog({ p, onClose }: { p: Person; onClose: () => void }) {
   const qc = useQueryClient();
   const { staff: s, user: u } = p;
   const owner = u?.role === 'owner';
+  const canUsers = useApp((x) => x.can)('users.manage');
   const [name, setName] = useState(s?.name ?? u?.fullName ?? '');
   const [phone, setPhone] = useState(s?.phone ?? '');
   const [isTeacher, setIsTeacher] = useState(s ? s.isTeacher : !u);
@@ -117,8 +121,9 @@ function PersonDialog({ p, onClose }: { p: Person; onClose: () => void }) {
     setBusy(true);
     try {
       // Tài khoản trước (dễ lỗi nhất: trùng tên đăng nhập, mật khẩu ngắn), rồi mới tới hồ sơ gắn với tài khoản đó
-      let userId = u?.id ?? null;
-      if (hasLogin) {
+      // Không có quyền tài khoản: giữ nguyên tài khoản đang gắn với hồ sơ
+      let userId = u?.id ?? (canUsers ? null : (s?.userId ?? null));
+      if (hasLogin && canUsers) {
         const body = { username, fullName: name, role, branchId: branchId || null, password: password || undefined, active: working ? canLogin : false };
         const r = u ? await api.put<UserDto>(`/users/${u.id}`, body) : await api.post<UserDto>('/users', body);
         userId = r.id;
@@ -243,50 +248,52 @@ function PersonDialog({ p, onClose }: { p: Person; onClose: () => void }) {
             </div>
           )}
 
-          <div className="rounded-lg border border-slate-200 p-3">
-            <label className="flex items-center gap-2 text-sm font-medium">
-              <input type="checkbox" checked={hasLogin} disabled={!!u} onChange={(e) => setHasLogin(e.target.checked)} /> {t('Có tài khoản đăng nhập')}
-            </label>
-            {hasLogin && (
-              <div className="mt-3 space-y-3">
-                <Field label={t('Tên đăng nhập')}>
-                  <Input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="off" />
-                </Field>
-                <Field label={u ? t('Mật khẩu mới (để trống nếu không đổi)') : t('Mật khẩu (tối thiểu 8 ký tự)')}>
-                  <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
-                </Field>
-                {!owner && (
-                  <>
-                    <Field label={t('Vai trò')}>
-                      <Select value={role} onChange={(e) => setRole(e.target.value as Role)}>
-                        <option value="manager">{t('Quản lý (lớp, học viên, học phí, hoàn phí, báo cáo)')}</option>
-                        <option value="academic">{t('Giáo vụ / tư vấn (học viên, ghi danh, lịch, điểm danh, thu học phí)')}</option>
-                        <option value="cashier">{t('Kế toán / thu ngân (thu học phí, công nợ, thu chi)')}</option>
-                        <option value="teacher">{t('Giáo viên (lịch dạy, điểm danh, tiền công của mình)')}</option>
-                      </Select>
-                    </Field>
-                    {(branches.data?.length ?? 0) > 1 && (
-                      <Field label={t('Chi nhánh')} hint={t('Gắn chi nhánh thì chỉ thấy lớp, học viên của chi nhánh đó')}>
-                        <Select value={branchId} onChange={(e) => setBranchId(e.target.value)}>
-                          <option value="">{t('Mọi chi nhánh')}</option>
-                          {branches.data!.map((b) => (
-                            <option key={b.id} value={b.id}>
-                              {b.name}
-                            </option>
-                          ))}
+          {canUsers && (
+            <div className="rounded-lg border border-slate-200 p-3">
+              <label className="flex items-center gap-2 text-sm font-medium">
+                <input type="checkbox" checked={hasLogin} disabled={!!u} onChange={(e) => setHasLogin(e.target.checked)} /> {t('Có tài khoản đăng nhập')}
+              </label>
+              {hasLogin && (
+                <div className="mt-3 space-y-3">
+                  <Field label={t('Tên đăng nhập')}>
+                    <Input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="off" />
+                  </Field>
+                  <Field label={u ? t('Mật khẩu mới (để trống nếu không đổi)') : t('Mật khẩu (tối thiểu 8 ký tự)')}>
+                    <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
+                  </Field>
+                  {!owner && (
+                    <>
+                      <Field label={t('Vai trò')}>
+                        <Select value={role} onChange={(e) => setRole(e.target.value as Role)}>
+                          <option value="manager">{t('Quản lý (lớp, học viên, học phí, hoàn phí, báo cáo)')}</option>
+                          <option value="academic">{t('Giáo vụ / tư vấn (học viên, ghi danh, lịch, điểm danh, thu học phí)')}</option>
+                          <option value="cashier">{t('Kế toán / thu ngân (thu học phí, công nợ, thu chi)')}</option>
+                          <option value="teacher">{t('Giáo viên (lịch dạy, điểm danh, tiền công của mình)')}</option>
                         </Select>
                       </Field>
-                    )}
-                    {working && (
-                      <label className="flex items-center gap-2 text-sm">
-                        <input type="checkbox" checked={canLogin} onChange={(e) => setCanLogin(e.target.checked)} /> {t('Cho phép đăng nhập')}
-                      </label>
-                    )}
-                  </>
-                )}
-              </div>
-            )}
-          </div>
+                      {(branches.data?.length ?? 0) > 1 && (
+                        <Field label={t('Chi nhánh')} hint={t('Gắn chi nhánh thì chỉ thấy lớp, học viên của chi nhánh đó')}>
+                          <Select value={branchId} onChange={(e) => setBranchId(e.target.value)}>
+                            <option value="">{t('Mọi chi nhánh')}</option>
+                            {branches.data!.map((b) => (
+                              <option key={b.id} value={b.id}>
+                                {b.name}
+                              </option>
+                            ))}
+                          </Select>
+                        </Field>
+                      )}
+                      {working && (
+                        <label className="flex items-center gap-2 text-sm">
+                          <input type="checkbox" checked={canLogin} onChange={(e) => setCanLogin(e.target.checked)} /> {t('Cho phép đăng nhập')}
+                        </label>
+                      )}
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </Modal>
