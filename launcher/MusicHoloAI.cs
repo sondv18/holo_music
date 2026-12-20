@@ -17,7 +17,7 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("HOLO Music")]
 [assembly: AssemblyProduct("HOLO Music")]
-[assembly: AssemblyDescription("Quan ly quan cat toc - GPL-3.0-or-later")]
+[assembly: AssemblyDescription("Quan ly trung tam am nhac - GPL-3.0-or-later")]
 [assembly: AssemblyCopyright("HOLO Music contributors - GPL-3.0-or-later")]
 
 namespace MusicHoloAI
