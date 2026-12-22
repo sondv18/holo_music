@@ -1,6 +1,6 @@
 ; SPDX-License-Identifier: GPL-3.0-or-later
 ; Bộ cài HOLO Music - cài theo người dùng (không cần quyền Administrator)
-; Build: makensis /DVERSION=0.1.2 /DSRCDIR=..\release\MusicHoloAI /DOUTFILE=..\release\MusicHoloAI-0.1.2-Setup.exe MusicHoloAI.nsi
+; Build: makensis /DVERSION=0.1.3 /DSRCDIR=..\release\MusicHoloAI /DOUTFILE=..\release\MusicHoloAI-0.1.3-Setup.exe MusicHoloAI.nsi
 Unicode true
 ManifestDPIAware true
 RequestExecutionLevel user

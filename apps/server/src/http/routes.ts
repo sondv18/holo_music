@@ -81,6 +81,7 @@ import * as ordersExcel from '../app/ordersExcel.ts';
 import * as packages from '../app/packages.ts';
 import * as practice from '../app/practice.ts';
 import * as instruments from '../app/instruments.ts';
+import { checkForUpdate } from '../app/updateCheck.ts';
 import { reqLang, SESSION_COOKIE } from './app.ts';
 import { backupOptions, createBackup, listBackups } from '../core/backup.ts';
 import { requirePerm } from '../app/perm.ts';
@@ -122,6 +123,11 @@ export async function registerRoutes(app: FastifyInstance, ctx: AppContext): Pro
   });
   // Mở trang hiện tại trong trình duyệt mặc định (Chrome, Edge…) của máy đang chạy máy chủ.
   // Chỉ bản chạy trên máy, và chỉ khi yêu cầu đến từ chính máy đó (không cho máy khác trong LAN mở trình duyệt ở đây).
+  // Có bản phát hành mới hơn không (chỉ báo, không tự tải).
+  app.get(`${P}/system/update-check`, async (req) => {
+    actorOf(req);
+    return checkForUpdate(ctx);
+  });
   app.post(`${P}/system/open-browser`, async (req) => {
     if (ctx.isServer) throw forbidden('Chức năng này chỉ dùng khi chạy trên một máy');
     if (!['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.ip)) throw forbidden('Chỉ mở được trình duyệt trên chính máy chạy HOLO Music');
