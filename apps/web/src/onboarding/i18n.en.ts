@@ -137,6 +137,25 @@ const en: Record<string, string> = {
     'Find a student and see the total owed. Collect payment from the student record ("Collect" button): cash, VietQR transfer or card, with 58/80 mm receipts.',
   'Xuất Excel': 'Export to Excel',
   'Tải danh sách công nợ về máy để gọi nhắc phụ huynh hoặc gửi kế toán.': 'Download the balance list to remind parents or send to your accountant.',
+  // Tour: Thu chi
+  'Thu chi và kiểm két': 'Cash book and till count',
+  'Thu chi': 'Cash book',
+  'Sổ quỹ tiền mặt theo ngày, phiếu thu chi khác, kiểm két cuối ngày.': 'Daily cash book, other income and expenses, end-of-day till count.',
+  'Sổ quỹ tiền mặt': 'Cash book',
+  'Tiền mặt của phiếu thu học phí và phiếu hoàn phí tự vào sổ. Tồn đầu lấy từ lần kiểm két trước, cộng thu, trừ chi ra tồn cuối dự kiến. Dòng dưới cùng là tiền chuyển khoản trong ngày để đối chiếu sao kê.':
+    'Cash from tuition receipts and refunds is recorded automatically. Opening balance comes from the last till count; add income, subtract expenses to get the expected closing balance. The bottom line shows the day\'s transfers to match against your bank statement.',
+  'Chọn ngày': 'Pick a day',
+  'Mặc định là hôm nay. Chọn ngày khác để xem lại sổ quỹ và phiếu thu chi của ngày đó.':
+    'Today by default. Pick another day to review its cash book and entries.',
+  'Phiếu thu, phiếu chi khác': 'Other income and expenses',
+  'Ghi các khoản ngoài học phí: bán giáo trình, bán phụ kiện nhạc cụ, mặt bằng, điện nước, tài liệu, marketing, ứng lương. Chọn nhóm có sẵn hoặc gõ nhóm khác.':
+    'Record anything besides tuition: textbook sales, instrument accessory sales, rent, utilities, materials, marketing, salary advances. Pick a preset group or type your own.',
+  'Kiểm két cuối ngày': 'End-of-day till count',
+  'Đếm tiền mặt thật trong két và nhập vào, phần mềm báo khớp, thừa hay thiếu so với sổ. Số đếm được là tồn đầu của ngày hôm sau.':
+    'Count the actual cash in the till and enter it; the software shows whether it matches, is over or short against the book. The counted amount becomes the next day\'s opening balance.',
+  'Phiếu thu chi trong ngày': 'Today\'s entries',
+  'Các phiếu đã ghi trong ngày, có người ghi và cách trả. Ghi nhầm thì xóa và ghi lại.':
+    'Entries recorded for the day, with who recorded them and the payment method. Delete and re-enter a mistake.',
   // Tour: Báo cáo
   'Báo cáo': 'Reports',
   'Thực thu, ghi danh mới, chuyên cần, công nợ; in và xuất Excel.': 'Collections, new enrollments, attendance, balances; print and export to Excel.',

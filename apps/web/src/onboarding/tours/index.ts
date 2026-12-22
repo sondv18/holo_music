@@ -337,6 +337,48 @@ const fees: TourDef = {
   ],
 };
 
+const cash: TourDef = {
+  id: 'cash',
+  title: 'Thu chi và kiểm két',
+  screen: 'Thu chi',
+  summary: 'Sổ quỹ tiền mặt theo ngày, phiếu thu chi khác, kiểm két cuối ngày.',
+  routes: ['/cash'],
+  perms: ['cash.manage'],
+  steps: [
+    {
+      target: 'cash-book',
+      route: '/cash',
+      title: 'Sổ quỹ tiền mặt',
+      body: 'Tiền mặt của phiếu thu học phí và phiếu hoàn phí tự vào sổ. Tồn đầu lấy từ lần kiểm két trước, cộng thu, trừ chi ra tồn cuối dự kiến. Dòng dưới cùng là tiền chuyển khoản trong ngày để đối chiếu sao kê.',
+      side: 'right',
+    },
+    {
+      target: 'cash-day',
+      title: 'Chọn ngày',
+      body: 'Mặc định là hôm nay. Chọn ngày khác để xem lại sổ quỹ và phiếu thu chi của ngày đó.',
+      side: 'bottom',
+    },
+    {
+      target: 'cash-entry',
+      title: 'Phiếu thu, phiếu chi khác',
+      body: 'Ghi các khoản ngoài học phí: bán giáo trình, bán phụ kiện nhạc cụ, mặt bằng, điện nước, tài liệu, marketing, ứng lương. Chọn nhóm có sẵn hoặc gõ nhóm khác.',
+      side: 'bottom',
+    },
+    {
+      target: 'cash-count',
+      title: 'Kiểm két cuối ngày',
+      body: 'Đếm tiền mặt thật trong két và nhập vào, phần mềm báo khớp, thừa hay thiếu so với sổ. Số đếm được là tồn đầu của ngày hôm sau.',
+      side: 'bottom',
+    },
+    {
+      target: 'cash-entries',
+      title: 'Phiếu thu chi trong ngày',
+      body: 'Các phiếu đã ghi trong ngày, có người ghi và cách trả. Ghi nhầm thì xóa và ghi lại.',
+      side: 'top',
+    },
+  ],
+};
+
 const payroll: TourDef = {
   id: 'payroll',
   title: 'Tiền công giáo viên',
@@ -392,18 +434,18 @@ const reports: TourDef = {
   ],
 };
 
-export const TOURS: TourDef[] = [welcome, centerInfo, catalog, instruments, staff, students, classes, schedule, practice, fees, payroll, reports];
+export const TOURS: TourDef[] = [welcome, centerInfo, catalog, instruments, staff, students, classes, schedule, practice, fees, cash, payroll, reports];
 
 /**
  * Hành trình đầy đủ theo thứ tự nghiệp vụ trung tâm âm nhạc: cài đặt → khóa, gói, phòng → nhạc cụ → giáo viên → học viên
- * (đăng ký 1-1) → lớp nhóm → lịch học, điểm danh → phòng tập → học phí → tiền công → báo cáo. Màn không có quyền thì tự
+ * (đăng ký 1-1) → lớp nhóm → lịch học, điểm danh → phòng tập → học phí → thu chi → tiền công → báo cáo. Màn không có quyền thì tự
  * bỏ qua (giáo viên: Tổng quan → Lịch học → Phòng tập → Tiền công).
  */
 export const FULL_JOURNEY: JourneyDef = {
   id: 'journey-full',
   title: 'Hướng dẫn đầy đủ',
   summary: 'Đi lần lượt qua các màn chính, từ chuẩn bị trung tâm, gói buổi, giáo viên, đăng ký học tới điểm danh, phòng tập, thu học phí, tiền công và báo cáo.',
-  tourIds: ['welcome', 'center-info', 'catalog', 'instruments', 'staff', 'students', 'classes', 'schedule', 'practice', 'fees', 'payroll', 'reports'],
+  tourIds: ['welcome', 'center-info', 'catalog', 'instruments', 'staff', 'students', 'classes', 'schedule', 'practice', 'fees', 'cash', 'payroll', 'reports'],
   autoStartRoles: ['owner'],
 };
 export const JOURNEYS: JourneyDef[] = [FULL_JOURNEY];
