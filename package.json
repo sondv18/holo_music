@@ -1,6 +1,6 @@
 {
   "name": "holo-music",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "private": true,
   "type": "module",
   "description": "HOLO Music - quản lý trung tâm âm nhạc: học 1-1 theo gói buổi, lớp nhóm, phòng tập, nhạc cụ, học phí, tiền dạy giáo viên; chạy trên máy hoặc trên VPS",
